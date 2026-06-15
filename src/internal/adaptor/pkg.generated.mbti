@@ -1,0 +1,24 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "colmugx/jieba/internal/adaptor"
+
+import {
+  "colmugx/jieba/internal/core",
+}
+
+// Values
+pub fn default_dictionary() -> @core.Dictionary raise @core.DictionaryError
+
+pub fn default_hmm() -> @core.HmmModel raise @core.HmmError
+
+pub fn dictionary_text() -> String
+
+pub fn hmm_text() -> String
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits
+

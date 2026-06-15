@@ -1,0 +1,74 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "colmugx/jieba/internal/core"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+
+// Errors
+pub(all) suberror DictionaryError {
+  InvalidEntry(line_number~ : Int, line~ : String)
+} derive(Eq, @debug.Debug)
+pub fn DictionaryError::message(Self) -> String
+
+pub(all) suberror HmmError {
+  InvalidModel(line_number~ : Int, line~ : String)
+} derive(Eq, @debug.Debug)
+pub fn HmmError::message(Self) -> String
+
+// Types and methods
+pub(all) enum CutMode {
+  Accurate
+  Full
+  Search
+} derive(Eq, @debug.Debug)
+
+pub struct Dictionary {
+  nodes : Array[TrieNode]
+  mut total : Int
+  force_split : Map[String, Unit]
+}
+pub fn Dictionary::Dictionary() -> Self
+pub fn Dictionary::add(Self, String, frequency~ : Int, tag? : String) -> Unit
+pub fn Dictionary::contains(Self, String) -> Bool
+pub fn Dictionary::cut(Self, String, mode? : CutMode, hmm_model? : HmmModel?) -> Array[String]
+pub fn Dictionary::cut_spans(Self, String, mode? : CutMode, hmm_model? : HmmModel?) -> Array[WordSpan]
+pub fn Dictionary::delete(Self, String) -> Unit
+pub fn Dictionary::frequency(Self, String) -> Int?
+pub fn Dictionary::from_text(String) -> Self raise DictionaryError
+pub fn Dictionary::load_text(Self, String) -> Unit raise DictionaryError
+pub fn Dictionary::load_user_text(Self, String) -> Unit raise DictionaryError
+pub fn Dictionary::suggest_frequency(Self, String) -> Int
+pub fn Dictionary::suggest_split_frequency(Self, Array[String]) -> Int
+pub fn Dictionary::tag(Self, String) -> String?
+pub fn Dictionary::total(Self) -> Int
+
+pub struct HmmModel {
+  initial : Array[Double]
+  transition : Array[Array[Double]]
+  emission : Array[Map[Char, Double]]
+}
+pub fn HmmModel::cut_spans(Self, Array[Char], Int) -> Array[WordSpan]
+pub fn HmmModel::from_text(String) -> Self raise HmmError
+
+pub(all) enum HmmState {
+  Begin
+  End
+  Middle
+  Single
+} derive(Eq, @debug.Debug)
+
+type TrieNode
+
+pub(all) struct WordSpan {
+  word : String
+  start : Int
+  end : Int
+} derive(Eq, @debug.Debug)
+
+// Type aliases
+
+// Traits
+

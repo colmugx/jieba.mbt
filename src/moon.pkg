@@ -1,0 +1,4 @@
+import {
+  "colmugx/jieba/internal/adaptor",
+  "colmugx/jieba/internal/core",
+}

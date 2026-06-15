@@ -1,0 +1,7 @@
+import {
+  "colmugx/jieba",
+}
+
+options(
+  "is-main": true,
+)
