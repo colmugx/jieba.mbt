@@ -12,12 +12,6 @@
 - Unicode 字符位置 `tokenize`
 - 运行时不依赖 Python、不依赖文件系统
 
-明确不复刻：
-
-- Paddle
-- Whoosh 集成
-- Python `multiprocessing`
-
 ## 使用
 
 ```mbt nocheck
