@@ -67,9 +67,9 @@ uses a character trie to avoid storing duplicate strings for prefixes.
 Run:
 
 ```bash
-moon run examples/search --target native
-moon run examples/search --target js
-moon run examples/search --target wasm-gc
+moon -C examples run search --target native
+moon -C examples run search --target js
+moon -C examples run search --target wasm-gc
 ```
 
 ## Data Source

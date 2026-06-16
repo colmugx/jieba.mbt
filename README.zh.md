@@ -66,9 +66,9 @@ fn main raise {
 运行：
 
 ```bash
-moon run examples/search --target native
-moon run examples/search --target js
-moon run examples/search --target wasm-gc
+moon -C examples run search --target native
+moon -C examples run search --target js
+moon -C examples run search --target wasm-gc
 ```
 
 ## 数据来源
