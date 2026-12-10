@@ -52,9 +52,9 @@ test "search spans use Unicode character offsets" {
   let dictionary = test_dictionary()
   let spans = dictionary.cut_spans("有限公司", mode=Search)
   let expected : Array[WordSpan] = [
-    { word: "有限", start: 0, end: 2 },
-    { word: "公司", start: 2, end: 4 },
-    { word: "有限公司", start: 0, end: 4 },
+    { word: "有限", start: 0, end: 2, },
+    { word: "公司", start: 2, end: 4, },
+    { word: "有限公司", start: 0, end: 4, },
   ]
   assert_true(spans == expected)
 }

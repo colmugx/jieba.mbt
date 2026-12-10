@@ -12,7 +12,4 @@ keywords = [ "jieba", "segmentation", "search", "chinese" ]
 
 description = "Chinese word segmentation based on jieba"
 
-options(
-  source: "src",
-  exclude: ["examples"]
-)
+source = "src"

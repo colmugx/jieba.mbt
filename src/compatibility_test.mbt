@@ -66,12 +66,12 @@ test "reference: full mode scans ASCII words like Python jieba" {
 test "reference: tokenize uses Unicode offsets" {
   let tokenizer = @jieba.Tokenizer()
   let expected : Array[@jieba.Token] = [
-    { word: "南京", start: 0, end: 2 },
-    { word: "京市", start: 1, end: 3 },
-    { word: "南京市", start: 0, end: 3 },
-    { word: "长江", start: 3, end: 5 },
-    { word: "大桥", start: 5, end: 7 },
-    { word: "长江大桥", start: 3, end: 7 },
+    { word: "南京", start: 0, end: 2, },
+    { word: "京市", start: 1, end: 3, },
+    { word: "南京市", start: 0, end: 3, },
+    { word: "长江", start: 3, end: 5, },
+    { word: "大桥", start: 5, end: 7, },
+    { word: "长江大桥", start: 3, end: 7, },
   ]
   assert_true(
     tokenizer.tokenize("南京市长江大桥", mode=Search) == expected,

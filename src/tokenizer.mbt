@@ -12,7 +12,7 @@ pub fn Tokenizer::Tokenizer() -> Tokenizer raise JiebaError {
   let hmm_model = @adaptor.default_hmm() catch {
     error => raise InvalidDictionary(message=error.message())
   }
-  { dictionary, hmm_model: Some(hmm_model) }
+  { dictionary, hmm_model: Some(hmm_model), }
 }
 
 ///|
@@ -25,7 +25,7 @@ pub fn Tokenizer::from_dictionary(
   let hmm_model = @adaptor.default_hmm() catch {
     error => raise InvalidDictionary(message=error.message())
   }
-  { dictionary: parsed, hmm_model: Some(hmm_model) }
+  { dictionary: parsed, hmm_model: Some(hmm_model), }
 }
 
 ///|
@@ -47,15 +47,15 @@ pub fn Tokenizer::from_resources(
       }
     None => None
   }
-  { dictionary: parsed_dictionary, hmm_model: parsed_hmm }
+  { dictionary: parsed_dictionary, hmm_model: parsed_hmm, }
 }
 
 ///|
 pub fn Tokenizer::cut(
   self : Tokenizer,
   sentence : String,
-  mode? : CutMode = Accurate,
-  hmm? : Bool = true,
+  mode~ : CutMode = Accurate,
+  hmm~ : Bool = true,
 ) -> Array[String] {
   let model = if hmm { self.hmm_model } else { None }
   self.dictionary.cut(sentence, mode=mode.to_core(), hmm_model=model)
@@ -65,22 +65,22 @@ pub fn Tokenizer::cut(
 pub fn Tokenizer::tokenize(
   self : Tokenizer,
   sentence : String,
-  mode? : CutMode = Accurate,
-  hmm? : Bool = true,
+  mode~ : CutMode = Accurate,
+  hmm~ : Bool = true,
 ) -> Array[Token] {
   let model = if hmm { self.hmm_model } else { None }
   self.dictionary
   .cut_spans(sentence, mode=mode.to_core(), hmm_model=model)
-  .map(span => { word: span.word, start: span.start, end: span.end })
+  .map(span => { word: span.word, start: span.start, end: span.end, })
 }
 
 ///|
 pub fn Tokenizer::add_word(
   self : Tokenizer,
   word : String,
-  frequency? : Int,
-  tag? : String = "",
-) -> Int {
+  frequency? : Int32,
+  tag~ : String = "",
+) -> Int32 {
   let actual = frequency.unwrap_or_else(() => {
     self.dictionary.suggest_frequency(word)
   })
@@ -109,7 +109,7 @@ pub fn Tokenizer::load_user_dictionary(
 }
 
 ///|
-pub fn Tokenizer::suggest_frequency(self : Tokenizer, word : String) -> Int {
+pub fn Tokenizer::suggest_frequency(self : Tokenizer, word : String) -> Int32 {
   self.dictionary.suggest_frequency(word)
 }
 
@@ -117,6 +117,6 @@ pub fn Tokenizer::suggest_frequency(self : Tokenizer, word : String) -> Int {
 pub fn Tokenizer::suggest_split_frequency(
   self : Tokenizer,
   segments : Array[String],
-) -> Int {
+) -> Int32 {
   self.dictionary.suggest_split_frequency(segments)
 }

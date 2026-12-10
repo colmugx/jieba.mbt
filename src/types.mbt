@@ -1,21 +1,24 @@
 ///|
+#derive(Eq, Debug)
 pub(all) enum CutMode {
   Accurate
   Full
   Search
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct Token {
   word : String
-  start : Int
-  end : Int
-} derive(Eq, Debug)
+  start : Int32
+  end : Int32
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) suberror JiebaError {
   InvalidDictionary(message~ : String)
-} derive(Eq, Debug)
+}
 
 ///|
 fn CutMode::to_core(self : CutMode) -> @core.CutMode {

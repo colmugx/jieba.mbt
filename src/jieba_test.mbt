@@ -27,9 +27,9 @@ test "public search API" {
 test "public tokenize API" {
   let tokenizer = fixture()
   let expected : Array[@jieba.Token] = [
-    { word: "有限", start: 0, end: 2 },
-    { word: "公司", start: 2, end: 4 },
-    { word: "有限公司", start: 0, end: 4 },
+    { word: "有限", start: 0, end: 2, },
+    { word: "公司", start: 2, end: 4, },
+    { word: "有限公司", start: 0, end: 4, },
   ]
   assert_true(tokenizer.tokenize("有限公司", mode=Search) == expected)
 }

@@ -8,7 +8,7 @@ pub struct HmmModel {
 ///|
 fn parse_probabilities(
   line : StringView,
-  line_number : Int,
+  line_number : Int32,
 ) -> Array[Double] raise HmmError {
   let fields = line.split(" ").filter(field => !field.is_empty()).to_array()
   guard fields.length() == 4 else {
@@ -60,16 +60,16 @@ pub fn HmmModel::from_text(text : String) -> HmmModel raise HmmError {
     }
     emission[state][ch] = probability
   }
-  { initial, transition, emission }
+  { initial, transition, emission, }
 }
 
 ///|
-fn HmmModel::emit(self : HmmModel, state : Int, ch : Char) -> Double {
+fn HmmModel::emit(self : HmmModel, state : Int32, ch : Char) -> Double {
   self.emission[state].get(ch).unwrap_or(-3.14e100)
 }
 
 ///|
-fn allowed_previous(state : Int) -> (Int, Int) {
+fn allowed_previous(state : Int32) -> (Int32, Int32) {
   match state {
     0 => (1, 3)
     1 => (0, 2)
@@ -131,7 +131,7 @@ fn HmmModel::states(self : HmmModel, chars : Array[Char]) -> Array[HmmState] {
 pub fn HmmModel::cut_spans(
   self : HmmModel,
   chars : Array[Char],
-  base : Int,
+  base : Int32,
 ) -> Array[WordSpan] {
   let states = self.states(chars)
   let spans : Array[WordSpan] = []

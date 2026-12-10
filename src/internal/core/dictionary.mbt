@@ -22,7 +22,7 @@ pub fn Dictionary::load_text(
       guard fields.length() >= 2 else {
         raise InvalidEntry(line_number~, line=trimmed.to_owned())
       }
-      let frequency : Int = @strconv.from_str(fields[1]) catch {
+      let frequency : Int32 = @strconv.from_str(fields[1]) catch {
         _ => raise InvalidEntry(line_number~, line=trimmed.to_owned())
       }
       let tag = if fields.length() >= 3 { fields[2].to_owned() } else { "" }
@@ -35,8 +35,8 @@ pub fn Dictionary::load_text(
 pub fn Dictionary::add(
   self : Dictionary,
   word : String,
-  frequency~ : Int,
-  tag? : String = "",
+  frequency~ : Int32,
+  tag~ : String = "",
 ) -> Unit {
   if word.is_empty() {
     return
@@ -71,7 +71,7 @@ pub fn Dictionary::delete(self : Dictionary, word : String) -> Unit {
 }
 
 ///|
-pub fn Dictionary::frequency(self : Dictionary, word : String) -> Int? {
+pub fn Dictionary::frequency(self : Dictionary, word : String) -> Int32? {
   let mut node_index = 0
   for ch in word {
     guard self.nodes[node_index].children.get(ch) is Some(next) else {
@@ -110,7 +110,7 @@ pub fn Dictionary::tag(self : Dictionary, word : String) -> String? {
 }
 
 ///|
-pub fn Dictionary::suggest_frequency(self : Dictionary, word : String) -> Int {
+pub fn Dictionary::suggest_frequency(self : Dictionary, word : String) -> Int32 {
   let log_total = @math.ln(Double::from_int(self.total.max(1)))
   let log_frequency = self
     .cut(word, hmm_model=None)
@@ -126,7 +126,7 @@ pub fn Dictionary::suggest_frequency(self : Dictionary, word : String) -> Int {
 pub fn Dictionary::suggest_split_frequency(
   self : Dictionary,
   segments : Array[String],
-) -> Int {
+) -> Int32 {
   let log_total = @math.ln(Double::from_int(self.total.max(1)))
   let log_frequency = segments.fold(init=0.0, (sum, segment) => {
     let frequency = self.frequency(segment).unwrap_or(1)
@@ -177,9 +177,9 @@ fn Dictionary::must_force_split(self : Dictionary, word : String) -> Bool {
 fn Dictionary::matches(
   self : Dictionary,
   chars : Array[Char],
-  start : Int,
-) -> Array[(Int, Int)] {
-  let matches : Array[(Int, Int)] = []
+  start : Int32,
+) -> Array[(Int32, Int32)] {
+  let matches : Array[(Int32, Int32)] = []
   let mut node_index = 0
   for index in start..<chars.length() {
     guard self.nodes[node_index].children.get(chars[index]) is Some(next) else {
@@ -195,6 +195,6 @@ fn Dictionary::matches(
 }
 
 ///|
-pub fn Dictionary::total(self : Dictionary) -> Int {
+pub fn Dictionary::total(self : Dictionary) -> Int32 {
   self.total
 }

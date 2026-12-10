@@ -1,7 +1,5 @@
+pkgtype(kind: "executable")
+
 import {
   "colmugx/jieba",
 }
-
-options(
-  "is-main": true,
-)

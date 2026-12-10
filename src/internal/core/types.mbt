@@ -1,26 +1,30 @@
 ///|
+#derive(Eq, Debug)
 pub(all) enum CutMode {
   Accurate
   Full
   Search
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct WordSpan {
   word : String
-  start : Int
-  end : Int
-} derive(Eq, Debug)
+  start : Int32
+  end : Int32
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) suberror DictionaryError {
-  InvalidEntry(line_number~ : Int, line~ : String)
-} derive(Eq, Debug)
+  InvalidEntry(line_number~ : Int32, line~ : String)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) suberror HmmError {
-  InvalidModel(line_number~ : Int, line~ : String)
-} derive(Eq, Debug)
+  InvalidModel(line_number~ : Int32, line~ : String)
+}
 
 ///|
 pub fn DictionaryError::message(self : DictionaryError) -> String {
@@ -39,15 +43,16 @@ pub fn HmmError::message(self : HmmError) -> String {
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum HmmState {
   Begin
   End
   Middle
   Single
-} derive(Eq, Debug)
+}
 
 ///|
-fn HmmState::from_index(index : Int) -> HmmState {
+fn HmmState::from_index(index : Int32) -> HmmState {
   match index {
     0 => Begin
     1 => End
@@ -58,24 +63,24 @@ fn HmmState::from_index(index : Int) -> HmmState {
 
 ///|
 struct TrieNode {
-  children : Map[Char, Int]
-  mut frequency : Int
+  children : Map[Char, Int32]
+  mut frequency : Int32
   mut tag : String
 }
 
 ///|
 fn TrieNode::TrieNode() -> TrieNode {
-  { children: {}, frequency: 0, tag: "" }
+  { children: {}, frequency: 0, tag: "", }
 }
 
 ///|
 pub struct Dictionary {
   nodes : Array[TrieNode]
-  mut total : Int
+  mut total : Int32
   force_split : Map[String, Unit]
 }
 
 ///|
 pub fn Dictionary::Dictionary() -> Dictionary {
-  { nodes: [TrieNode()], total: 0, force_split: {} }
+  { nodes: [TrieNode()], total: 0, force_split: {}, }
 }

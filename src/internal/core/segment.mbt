@@ -22,7 +22,7 @@ fn is_word_char(ch : Char) -> Bool {
 }
 
 ///|
-fn chars_to_string(chars : Array[Char], start : Int, end : Int) -> String {
+fn chars_to_string(chars : Array[Char], start : Int32, end : Int32) -> String {
   String::from_array(chars[start:end])
 }
 
@@ -30,7 +30,7 @@ fn chars_to_string(chars : Array[Char], start : Int, end : Int) -> String {
 fn Dictionary::accurate_block(
   self : Dictionary,
   chars : Array[Char],
-  base : Int,
+  base : Int32,
   hmm_model : HmmModel?,
 ) -> Array[WordSpan] {
   let length = chars.length()
@@ -60,7 +60,7 @@ fn Dictionary::accurate_block(
   }
   let spans : Array[WordSpan] = []
   let mut index = 0
-  let mut singleton_start : Int? = None
+  let mut singleton_start : Int32? = None
   while index < length {
     let end = route_end[index]
     if end == index + 1 {
@@ -90,9 +90,9 @@ fn Dictionary::accurate_block(
 fn Dictionary::cut_singletons(
   self : Dictionary,
   chars : Array[Char],
-  start : Int,
-  end : Int,
-  base : Int,
+  start : Int32,
+  end : Int32,
+  base : Int32,
   hmm_model : HmmModel?,
 ) -> Array[WordSpan] {
   let segment = chars[start:end].to_owned()
@@ -176,11 +176,11 @@ fn Dictionary::cut_singletons(
 fn Dictionary::full_block(
   self : Dictionary,
   chars : Array[Char],
-  base : Int,
+  base : Int32,
 ) -> Array[WordSpan] {
   let spans : Array[WordSpan] = []
   let mut old_end = -1
-  let mut ascii_start : Int? = None
+  let mut ascii_start : Int32? = None
   for start in 0..<chars.length() {
     let is_ascii_word = chars[start].is_ascii_alphabetic() ||
       chars[start].is_ascii_digit()
@@ -271,8 +271,8 @@ fn Dictionary::search_expansions(
 pub fn Dictionary::cut_spans(
   self : Dictionary,
   sentence : String,
-  mode? : CutMode = Accurate,
-  hmm_model? : HmmModel? = None,
+  mode~ : CutMode = Accurate,
+  hmm_model~ : HmmModel? = None,
 ) -> Array[WordSpan] {
   let chars = sentence.to_array()
   let result : Array[WordSpan] = []
@@ -303,7 +303,7 @@ pub fn Dictionary::cut_spans(
           chars[index] == '\r' &&
           index + 1 < end &&
           chars[index + 1] == '\n' {
-          result.push({ word: "\r\n", start: index, end: index + 2 })
+          result.push({ word: "\r\n", start: index, end: index + 2, })
           index += 2
         } else {
           result.push({
@@ -324,8 +324,8 @@ pub fn Dictionary::cut_spans(
 pub fn Dictionary::cut(
   self : Dictionary,
   sentence : String,
-  mode? : CutMode = Accurate,
-  hmm_model? : HmmModel? = None,
+  mode~ : CutMode = Accurate,
+  hmm_model~ : HmmModel? = None,
 ) -> Array[String] {
   self.cut_spans(sentence, mode~, hmm_model~).map(span => span.word)
 }
