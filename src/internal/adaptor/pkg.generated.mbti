@@ -10,9 +10,13 @@ pub fn default_dictionary() -> @core.Dictionary raise @core.DictionaryError
 
 pub fn default_hmm() -> @core.HmmModel raise @core.HmmError
 
+pub fn deprecated_artifact_words() -> Array[String]
+
 pub fn dictionary_text() -> String
 
 pub fn hmm_text() -> String
+
+pub fn modern_dictionary_text() -> String
 
 // Errors
 

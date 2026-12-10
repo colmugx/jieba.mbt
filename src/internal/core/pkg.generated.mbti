@@ -56,6 +56,7 @@ pub fn Dictionary::frequency(Self, String) -> Int32?
 pub fn Dictionary::from_text(String) -> Self raise DictionaryError
 pub fn Dictionary::load_text(Self, String) -> Unit raise DictionaryError
 pub fn Dictionary::load_user_text(Self, String) -> Unit raise DictionaryError
+pub fn Dictionary::prune_words(Self, Array[String]) -> Unit
 pub fn Dictionary::share(Self) -> Self
 pub fn Dictionary::suggest_frequency(Self, String) -> Int32
 pub fn Dictionary::suggest_split_frequency(Self, Array[String]) -> Int32

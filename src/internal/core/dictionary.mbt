@@ -420,6 +420,25 @@ pub fn Dictionary::delete(self : Dictionary, word : String) -> Unit {
 }
 
 ///|
+pub fn Dictionary::prune_words(
+  self : Dictionary,
+  words : Array[String],
+) -> Unit {
+  self.ensure_unique()
+  for word in words {
+    let n = self.find_node(word, 0, word.length())
+    if n != 0 {
+      let old = self.freq.unsafe_get(n)
+      if old > 0 {
+        self.total -= old
+        self.freq.unsafe_set(n, 0)
+        self.log_freq.unsafe_set(n, -1.0)
+      }
+    }
+  }
+}
+
+///|
 pub fn Dictionary::frequency(self : Dictionary, word : String) -> Int32? {
   let n = self.find_node(word, 0, word.length())
   if n != 0 && self.freq.unsafe_get(n) > 0 {

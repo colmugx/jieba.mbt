@@ -10,6 +10,8 @@ pub fn default_dictionary() -> @core.Dictionary raise @core.DictionaryError {
     Some(d) => d.share()
     None => {
       let d = @core.Dictionary::from_text(dictionary_text())
+      d.prune_words(deprecated_artifact_words())
+      d.load_text(modern_dictionary_text())
       cached_dict.val = Some(d)
       d.share()
     }
