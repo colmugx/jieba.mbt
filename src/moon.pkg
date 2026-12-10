@@ -2,3 +2,7 @@ import {
   "colmugx/jieba/internal/adaptor",
   "colmugx/jieba/internal/core",
 }
+
+import {
+  "moonbitlang/core/bench",
+} for "test"

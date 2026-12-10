@@ -1,9 +1,29 @@
 ///|
+let cached_dict : Ref[@core.Dictionary?] = Ref(None)
+
+///|
+let cached_hmm : Ref[@core.HmmModel?] = Ref(None)
+
+///|
 pub fn default_dictionary() -> @core.Dictionary raise @core.DictionaryError {
-  @core.Dictionary::from_text(dictionary_text())
+  match cached_dict.val {
+    Some(d) => d.share()
+    None => {
+      let d = @core.Dictionary::from_text(dictionary_text())
+      cached_dict.val = Some(d)
+      d.share()
+    }
+  }
 }
 
 ///|
 pub fn default_hmm() -> @core.HmmModel raise @core.HmmError {
-  @core.HmmModel::from_text(hmm_text())
+  match cached_hmm.val {
+    Some(m) => m
+    None => {
+      let m = @core.HmmModel::from_text(hmm_text())
+      cached_hmm.val = Some(m)
+      m
+    }
+  }
 }

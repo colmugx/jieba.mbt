@@ -21,4 +21,3 @@ pub fn hmm_text() -> String
 // Type aliases
 
 // Traits
-
