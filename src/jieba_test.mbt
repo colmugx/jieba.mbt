@@ -35,7 +35,7 @@ test "public tokenize API" {
 }
 
 ///|
-test "jieba 0.42.1 default dictionary segmentation" {
+test "default dictionary segmentation" {
   let tokenizer = @jieba.Tokenizer()
   assert_true(
     tokenizer.cut("我来到北京清华大学", hmm=false) ==
@@ -44,7 +44,7 @@ test "jieba 0.42.1 default dictionary segmentation" {
 }
 
 ///|
-test "jieba 0.42.1 full segmentation" {
+test "full segmentation" {
   let tokenizer = @jieba.Tokenizer()
   assert_true(
     tokenizer.cut("我来到北京清华大学", mode=Full) ==
@@ -53,7 +53,7 @@ test "jieba 0.42.1 full segmentation" {
 }
 
 ///|
-test "jieba 0.42.1 HMM discovers unknown words" {
+test "HMM discovers unknown words" {
   let tokenizer = @jieba.Tokenizer()
   assert_true(
     tokenizer.cut("他来到了网易杭研大厦") ==
@@ -62,7 +62,7 @@ test "jieba 0.42.1 HMM discovers unknown words" {
 }
 
 ///|
-test "jieba 0.42.1 search segmentation" {
+test "modern recursive DAG search segmentation" {
   let tokenizer = @jieba.Tokenizer()
   assert_true(
     tokenizer.cut(
@@ -70,9 +70,48 @@ test "jieba 0.42.1 search segmentation" {
       mode=Search,
     ) ==
     [
-      "小明", "硕士", "毕业", "于", "中国", "科学", "学院", "科学院",
-      "中国科学院", "计算", "计算所", "，", "后", "在", "日本", "京都",
-      "大学", "日本京都大学", "深造",
+      "小明", "硕士", "毕业", "于", "中国", "学院", "科学院", "中国科学院",
+      "计算", "计算所", "，", "后", "在", "日本", "京都", "大学", "京都大学",
+      "日本京都大学", "深造",
+    ],
+  )
+}
+
+///|
+test "modern search eliminates parasitic fragments" {
+  let tokenizer = @jieba.Tokenizer()
+  assert_true(
+    tokenizer.cut("北京市海淀区向量数据库", mode=Search) ==
+    [
+      "北京", "北京市", "海淀", "海淀区", "向量", "数据", "数据库",
+      "向量数据库",
+    ],
+  )
+  assert_true(
+    tokenizer.cut("上海市清华大学", mode=Search) ==
+    ["上海", "上海市", "清华", "大学", "清华大学"],
+  )
+}
+
+///|
+test "modern 2026 vocabulary coverage" {
+  let tokenizer = @jieba.Tokenizer()
+  assert_true(
+    tokenizer.cut("华为Mate手机保护壳防摔透明", mode=Search) ==
+    ["华为", "Mate", "手机", "保护", "保护壳", "防摔", "透明"],
+  )
+  assert_true(
+    tokenizer.cut("新能源汽车和具身智能引领低空经济发展") ==
+    [
+      "新能源汽车", "和", "具身智能", "引领", "低空经济", "发展",
+    ],
+  )
+  assert_true(
+    tokenizer.cut(
+      "大模型结合向量数据库和重排序实现混合检索",
+    ) ==
+    [
+      "大模型", "结合", "向量数据库", "和", "重排序", "实现", "混合检索",
     ],
   )
 }
@@ -106,7 +145,7 @@ test "deleting a word prevents HMM from restoring it" {
 }
 
 ///|
-test "mixed ASCII and numeric behavior matches jieba finalseg" {
+test "mixed ASCII and numeric behavior matches finalseg" {
   let tokenizer = @jieba.Tokenizer()
   let sentence = "价格是3.14%，支持Wi-Fi和5G。"
   assert_true(

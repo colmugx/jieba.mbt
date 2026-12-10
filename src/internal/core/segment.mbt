@@ -87,25 +87,97 @@ fn Dictionary::emit_search(
   s : String,
   start : Int32,
   end : Int32,
+  log_total : Double,
   out_w : Array[String],
   out_s : Array[WordSpan]?,
 ) -> Unit {
   let l = end - start
-  if l > 2 {
-    for i in start..<(end - 1) {
-      let n = self.find_node(s, i, i + 2)
-      if n != 0 && self.log_freq.unsafe_get(n) >= 0.0 {
-        push_tok(self.word_str.unsafe_get(n), i, i + 2, out_w, out_s)
-      }
-    }
+  if l <= 2 {
+    return
   }
-  if l > 3 {
-    for i in start..<(end - 2) {
-      let n = self.find_node(s, i, i + 3)
-      if n != 0 && self.log_freq.unsafe_get(n) >= 0.0 {
-        push_tok(self.word_str.unsafe_get(n), i, i + 3, out_w, out_s)
+  let root = self.root
+  let edges = self.edges
+  let hc = self.has_child
+  let log_freq = self.log_freq
+  let word_str = self.word_str
+  let mask = self.edge_mask
+  let shift = self.edge_shift
+  let sc_arr = FixedArray::make(l + 1, 0.0)
+  let end_arr = FixedArray::make(l, 0)
+  let node_arr = FixedArray::make(l, 0)
+  for rel = l - 1; rel >= 0; rel = rel - 1 {
+    let mut node = root.unsafe_get(s.unsafe_get(start + rel).to_int())
+    let mut best_score = -log_total + sc_arr.unsafe_get(rel + 1)
+    let mut best_end = rel + 1
+    let mut best_node = 0
+    if node != 0 {
+      let lf0 = log_freq.unsafe_get(node)
+      if lf0 >= 0.0 {
+        best_score = lf0 - log_total + sc_arr.unsafe_get(rel + 1)
+        best_node = node
+      }
+      if (hc.unsafe_get(node >> 5) & (1U << (node & 31))) != 0U {
+        let mut j = rel + 1
+        while j < l {
+          let target = (node.to_uint64() << 40) |
+            (s.unsafe_get(start + j).to_uint64() << 24)
+          let mut slot = ((target * FIB_HASH) >> shift).to_int()
+          node = 0
+          while true {
+            let e = edges.unsafe_get(slot)
+            if (e & EDGE_KEY_MASK) == target {
+              node = (e & EDGE_VAL_MASK).to_int()
+              break
+            }
+            if e == 0UL {
+              break
+            }
+            slot = (slot + 1) & mask
+          }
+          if node == 0 {
+            break
+          }
+          if !(rel == 0 && j + 1 == l) {
+            let lf = log_freq.unsafe_get(node)
+            if lf >= 0.0 {
+              let sc = lf - log_total + sc_arr.unsafe_get(j + 1)
+              if sc > best_score || (sc == best_score && j + 1 > best_end) {
+                best_score = sc
+                best_end = j + 1
+                best_node = node
+              }
+            }
+          }
+          if (hc.unsafe_get(node >> 5) & (1U << (node & 31))) == 0U {
+            break
+          }
+          j += 1
+        }
       }
     }
+    sc_arr.unsafe_set(rel, best_score)
+    end_arr.unsafe_set(rel, best_end)
+    node_arr.unsafe_set(rel, best_node)
+  }
+  let mut rel = 0
+  while rel < l {
+    let next_rel = end_arr.unsafe_get(rel)
+    let sub_len = next_rel - rel
+    if sub_len >= 2 {
+      let sub_s = start + rel
+      let sub_e = start + next_rel
+      if sub_len > 2 {
+        self.emit_search(s, sub_s, sub_e, log_total, out_w, out_s)
+      }
+      push_tok(
+        word_str.unsafe_get(node_arr.unsafe_get(rel)),
+        sub_s,
+        sub_e,
+        out_w,
+        out_s,
+      )
+    }
+    rel = next_rel
   }
 }
 
@@ -117,6 +189,7 @@ fn Dictionary::emit_singletons(
   end : Int32,
   hmm_model : HmmModel?,
   is_search : Bool,
+  log_total : Double,
   out_w : Array[String],
   out_s : Array[WordSpan]?,
 ) -> Unit {
@@ -173,7 +246,7 @@ fn Dictionary::emit_singletons(
             }
           } else {
             if is_search {
-              self.emit_search(s, s0, e0, out_w, out_s)
+              self.emit_search(s, s0, e0, log_total, out_w, out_s)
             }
             push_tok(w, s0, e0, out_w, out_s)
           }
@@ -208,7 +281,7 @@ fn Dictionary::emit_singletons(
         i += 1
       }
       if is_search {
-        self.emit_search(s, ts, i, out_w, out_s)
+        self.emit_search(s, ts, i, log_total, out_w, out_s)
       }
       push_tok(s.unsafe_substring(start=ts, end=i), ts, i, out_w, out_s)
     } else {
@@ -429,13 +502,14 @@ fn Dictionary::cut_impl(
             bs + rel,
             hmm_model,
             is_search,
+            log_total,
             out_w,
             out_s,
           )
           s_start = -1
         }
         if is_search {
-          self.emit_search(s, bs + rel, bs + next_rel, out_w, out_s)
+          self.emit_search(s, bs + rel, bs + next_rel, log_total, out_w, out_s)
         }
         let w = word_str.unsafe_get(r_node.unsafe_get(rel))
         match out_s {
@@ -452,6 +526,7 @@ fn Dictionary::cut_impl(
         be,
         hmm_model,
         is_search,
+        log_total,
         out_w,
         out_s,
       )
