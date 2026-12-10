@@ -8,67 +8,84 @@ import {
 // Values
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror DictionaryError {
-  InvalidEntry(line_number~ : Int, line~ : String)
-} derive(Eq, @debug.Debug)
+  InvalidEntry(line_number~ : Int32, line~ : String)
+}
 pub fn DictionaryError::message(Self) -> String
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror HmmError {
-  InvalidModel(line_number~ : Int, line~ : String)
-} derive(Eq, @debug.Debug)
+  InvalidModel(line_number~ : Int32, line~ : String)
+}
 pub fn HmmError::message(Self) -> String
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum CutMode {
   Accurate
   Full
   Search
-} derive(Eq, @debug.Debug)
+}
 
 pub struct Dictionary {
-  nodes : Array[TrieNode]
-  mut total : Int
-  force_split : Map[String, Unit]
+  mut root : FixedArray[Int32]
+  mut freq : FixedArray[Int32]
+  mut log_freq : FixedArray[Double]
+  mut has_child : FixedArray[UInt32]
+  mut word_str : FixedArray[String]
+  mut node_count : Int32
+  mut edges : FixedArray[UInt64]
+  mut edge_count : Int32
+  mut edge_mask : Int32
+  mut edge_shift : Int32
+  mut total : Int32
+  mut force_split : Map[String, Unit]
+  mut dp_score : FixedArray[Double]
+  mut dp_end : FixedArray[Int32]
+  mut dp_node : FixedArray[Int32]
+  mut shared : Bool
 }
 pub fn Dictionary::Dictionary() -> Self
-pub fn Dictionary::add(Self, String, frequency~ : Int, tag? : String) -> Unit
+pub fn Dictionary::add(Self, String, frequency~ : Int32, tag? : String) -> Unit
 pub fn Dictionary::contains(Self, String) -> Bool
 pub fn Dictionary::cut(Self, String, mode? : CutMode, hmm_model? : HmmModel?) -> Array[String]
 pub fn Dictionary::cut_spans(Self, String, mode? : CutMode, hmm_model? : HmmModel?) -> Array[WordSpan]
 pub fn Dictionary::delete(Self, String) -> Unit
-pub fn Dictionary::frequency(Self, String) -> Int?
+pub fn Dictionary::frequency(Self, String) -> Int32?
 pub fn Dictionary::from_text(String) -> Self raise DictionaryError
 pub fn Dictionary::load_text(Self, String) -> Unit raise DictionaryError
 pub fn Dictionary::load_user_text(Self, String) -> Unit raise DictionaryError
-pub fn Dictionary::suggest_frequency(Self, String) -> Int
-pub fn Dictionary::suggest_split_frequency(Self, Array[String]) -> Int
-pub fn Dictionary::tag(Self, String) -> String?
-pub fn Dictionary::total(Self) -> Int
+pub fn Dictionary::share(Self) -> Self
+pub fn Dictionary::suggest_frequency(Self, String) -> Int32
+pub fn Dictionary::suggest_split_frequency(Self, Array[String]) -> Int32
+pub fn Dictionary::total(Self) -> Int32
 
 pub struct HmmModel {
-  initial : Array[Double]
-  transition : Array[Array[Double]]
-  emission : Array[Map[Char, Double]]
+  init0 : Double
+  init1 : Double
+  init2 : Double
+  init3 : Double
+  t10 : Double
+  t30 : Double
+  t01 : Double
+  t21 : Double
+  t22 : Double
+  t02 : Double
+  t33 : Double
+  t13 : Double
+  emit_cjk : FixedArray[Double]
+  emit_other : Map[Int32, Double]
 }
-pub fn HmmModel::cut_spans(Self, Array[Char], Int) -> Array[WordSpan]
 pub fn HmmModel::from_text(String) -> Self raise HmmError
 
-pub(all) enum HmmState {
-  Begin
-  End
-  Middle
-  Single
-} derive(Eq, @debug.Debug)
-
-type TrieNode
-
+#derive(Eq, @debug.Debug)
 pub(all) struct WordSpan {
   word : String
-  start : Int
-  end : Int
-} derive(Eq, @debug.Debug)
+  start : Int32
+  end : Int32
+}
 
 // Type aliases
 
 // Traits
-

@@ -10,40 +10,42 @@ import {
 pub const JIEBA_VERSION : String = "0.42.1"
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror JiebaError {
   InvalidDictionary(message~ : String)
-} derive(Eq, @debug.Debug)
+}
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum CutMode {
   Accurate
   Full
   Search
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Token {
   word : String
-  start : Int
-  end : Int
-} derive(Eq, @debug.Debug)
+  start : Int32
+  end : Int32
+}
 
 pub struct Tokenizer {
   dictionary : @core.Dictionary
   hmm_model : @core.HmmModel?
 }
 pub fn Tokenizer::Tokenizer() -> Self raise JiebaError
-pub fn Tokenizer::add_word(Self, String, frequency? : Int, tag? : String) -> Int
+pub fn Tokenizer::add_word(Self, String, frequency? : Int32, tag? : String) -> Int32
 pub fn Tokenizer::contains(Self, String) -> Bool
 pub fn Tokenizer::cut(Self, String, mode? : CutMode, hmm? : Bool) -> Array[String]
 pub fn Tokenizer::delete_word(Self, String) -> Unit
 pub fn Tokenizer::from_dictionary(String) -> Self raise JiebaError
 pub fn Tokenizer::from_resources(String, hmm_model? : String) -> Self raise JiebaError
 pub fn Tokenizer::load_user_dictionary(Self, String) -> Unit raise JiebaError
-pub fn Tokenizer::suggest_frequency(Self, String) -> Int
-pub fn Tokenizer::suggest_split_frequency(Self, Array[String]) -> Int
+pub fn Tokenizer::suggest_frequency(Self, String) -> Int32
+pub fn Tokenizer::suggest_split_frequency(Self, Array[String]) -> Int32
 pub fn Tokenizer::tokenize(Self, String, mode? : CutMode, hmm? : Bool) -> Array[Token]
 
 // Type aliases
 
 // Traits
-

@@ -7,10 +7,10 @@ pub struct Tokenizer {
 ///|
 pub fn Tokenizer::Tokenizer() -> Tokenizer raise JiebaError {
   let dictionary = @adaptor.default_dictionary() catch {
-    error => raise InvalidDictionary(message=error.message())
+    e => raise InvalidDictionary(message=e.message())
   }
   let hmm_model = @adaptor.default_hmm() catch {
-    error => raise InvalidDictionary(message=error.message())
+    e => raise InvalidDictionary(message=e.message())
   }
   { dictionary, hmm_model: Some(hmm_model), }
 }
@@ -20,30 +20,26 @@ pub fn Tokenizer::from_dictionary(
   dictionary : String,
 ) -> Tokenizer raise JiebaError {
   let parsed = @core.Dictionary::from_text(dictionary) catch {
-    error => raise InvalidDictionary(message=error.message())
+    e => raise InvalidDictionary(message=e.message())
   }
   let hmm_model = @adaptor.default_hmm() catch {
-    error => raise InvalidDictionary(message=error.message())
+    e => raise InvalidDictionary(message=e.message())
   }
   { dictionary: parsed, hmm_model: Some(hmm_model), }
 }
 
 ///|
-/// Creates a tokenizer from backend-independent resource text.
-///
-/// Platform-specific file, network, or database access should happen outside
-/// this package and pass the resulting text through this constructor.
 pub fn Tokenizer::from_resources(
   dictionary : String,
   hmm_model? : String,
 ) -> Tokenizer raise JiebaError {
   let parsed_dictionary = @core.Dictionary::from_text(dictionary) catch {
-    error => raise InvalidDictionary(message=error.message())
+    e => raise InvalidDictionary(message=e.message())
   }
   let parsed_hmm = match hmm_model {
-    Some(text) =>
-      Some(@core.HmmModel::from_text(text)) catch {
-        error => raise InvalidDictionary(message=error.message())
+    Some(t) =>
+      Some(@core.HmmModel::from_text(t)) catch {
+        e => raise InvalidDictionary(message=e.message())
       }
     None => None
   }
@@ -57,8 +53,11 @@ pub fn Tokenizer::cut(
   mode~ : CutMode = Accurate,
   hmm~ : Bool = true,
 ) -> Array[String] {
-  let model = if hmm { self.hmm_model } else { None }
-  self.dictionary.cut(sentence, mode=mode.to_core(), hmm_model=model)
+  self.dictionary.cut(
+    sentence,
+    mode=mode.to_core(),
+    hmm_model=if hmm { self.hmm_model } else { None },
+  )
 }
 
 ///|
@@ -68,10 +67,13 @@ pub fn Tokenizer::tokenize(
   mode~ : CutMode = Accurate,
   hmm~ : Bool = true,
 ) -> Array[Token] {
-  let model = if hmm { self.hmm_model } else { None }
   self.dictionary
-  .cut_spans(sentence, mode=mode.to_core(), hmm_model=model)
-  .map(span => { word: span.word, start: span.start, end: span.end, })
+  .cut_spans(
+    sentence,
+    mode=mode.to_core(),
+    hmm_model=if hmm { self.hmm_model } else { None },
+  )
+  .map(s => { word: s.word, start: s.start, end: s.end, })
 }
 
 ///|
@@ -104,7 +106,7 @@ pub fn Tokenizer::load_user_dictionary(
   dictionary : String,
 ) -> Unit raise JiebaError {
   self.dictionary.load_user_text(dictionary) catch {
-    error => raise InvalidDictionary(message=error.message())
+    e => raise InvalidDictionary(message=e.message())
   }
 }
 
